@@ -1,26 +1,323 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-ink: #080808;
+  --color-ink-2: #141414;
+  --color-ink-3: #1c1c1c;
+  --color-paper: #f5f5f0;
+  --color-mute: #a0a0a0;
+  /* Accent. Also mirrored in src/lib/brand.ts for the generated OG image and favicon. */
+  --color-signal: #ff5722;
+  --color-line: #292929;
+
+  --ease-cut: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --breakpoint-xs: 30rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-syne), "Arial Black", system-ui, sans-serif;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ---------- Base ---------- */
+
+html {
+  overflow-x: clip;
+  background: var(--color-ink);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-signal);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+}
+
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* ---------- Type ---------- */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  font-kerning: normal;
+}
+
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-paper);
+}
+
+.tc {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* Line mask used for headline reveals */
+.line-mask {
+  display: block;
+  overflow: clip;
+  overflow-clip-margin: 0.08em;
+  padding-bottom: 0.04em;
+}
+.line-mask > span {
+  display: block;
+  will-change: transform;
+}
+
+/* ---------- Texture ---------- */
+
+.grain {
+  position: fixed;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.075;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: grain 0.9s steps(6) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  17% { transform: translate(-6%, 4%); }
+  33% { transform: translate(5%, -7%); }
+  50% { transform: translate(-3%, 8%); }
+  67% { transform: translate(8%, 2%); }
+  83% { transform: translate(-7%, -4%); }
+  100% { transform: translate(2%, 6%); }
+}
+
+.halftone {
+  background-image: radial-gradient(rgba(245, 245, 240, 0.16) 0.9px, transparent 1.3px);
+  background-size: 7px 7px;
+}
+
+/* Film perforations along an edge */
+.sprockets {
+  background-image: radial-gradient(circle at center, var(--color-ink) 0 0, transparent 0),
+    linear-gradient(var(--color-ink-2), var(--color-ink-2));
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 14px, transparent 14px 26px);
+  mask: repeating-linear-gradient(90deg, #000 0 14px, transparent 14px 26px);
+}
+
+/* "Media offline" placeholder slate */
+.offline {
+  background-color: #0d0d0d;
+  background-image:
+    linear-gradient(rgba(245, 245, 240, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 245, 240, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center;
+}
+
+/* ---------- Service & tool art ---------- */
+/* Each art piece holds a meaningful still frame; it animates while its card is
+   hovered, focused, or (on touch screens) in the middle of the viewport. */
+
+.art * {
+  animation-play-state: paused;
+}
+.art[data-live="true"] * {
+  animation-play-state: running;
+}
+
+@keyframes caption-pop {
+  0%, 8% { opacity: 0; transform: translateY(4px) scale(0.9); }
+  14%, 80% { opacity: 1; transform: none; }
+  90%, 100% { opacity: 0; }
+}
+@keyframes punch-in {
+  0%, 45% { transform: scale(1); }
+  46%, 92% { transform: scale(1.14); }
+  93%, 100% { transform: scale(1); }
+}
+@keyframes cut-flash {
+  0%, 44% { opacity: 0; }
+  45% { opacity: 0.9; }
+  47%, 100% { opacity: 0; }
+}
+@keyframes path-travel {
+  0% { offset-distance: 0%; transform: rotate(0deg) scale(0.7); }
+  50% { transform: rotate(90deg) scale(1.15); }
+  100% { offset-distance: 100%; transform: rotate(180deg) scale(0.7); }
+}
+@keyframes playhead-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--travel, 100px)); }
+}
+@keyframes grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes clip-cycle {
+  0%, 24.9% { background: var(--color-signal); }
+  25%, 49.9% { background: #f5f5f0; }
+  50%, 74.9% { background: #2b2b2b; }
+  75%, 100% { background: #a0a0a0; }
+}
+@keyframes bounce-cap {
+  0%, 100% { transform: translateY(0) scale(1); }
+  10% { transform: translateY(-6px) scale(1.06); }
+  20% { transform: translateY(0) scale(1); }
+}
+@keyframes beat {
+  0%, 100% { transform: scaleY(0.35); }
+  12% { transform: scaleY(1); }
+}
+@keyframes version-in {
+  0%, 10% { opacity: 0; transform: translateY(10px); }
+  20%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes check-in {
+  0%, 70% { stroke-dashoffset: 24; }
+  80%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(5px, -4px); }
+  66% { transform: translate(-4px, 3px); }
+}
+@keyframes hue-shift {
+  0%, 100% { filter: saturate(0.3) contrast(0.75) brightness(1.08); }
+  50% { filter: saturate(1.2) contrast(1.1) brightness(0.95); }
+}
+@keyframes dash-flow {
+  to { stroke-dashoffset: -40; }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes rec-blink {
+  0%, 60% { opacity: 1; }
+  61%, 100% { opacity: 0.2; }
+}
+
+.rec-dot {
+  animation: rec-blink 1.2s steps(1) infinite;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .grain {
+    animation: none;
+  }
+}
+
+/* Range input reset for player scrubbers */
+input[type="range"].scrub {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].scrub::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--color-signal);
+  border: 0;
+}
+input[type="range"].scrub::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--color-signal);
+  border: 0;
+}
+input[type="range"].scrub::-webkit-slider-runnable-track {
+  height: 14px;
+  background: transparent;
+}
+input[type="range"].scrub::-moz-range-track {
+  height: 14px;
+  background: transparent;
+}
+
+/* Custom cursor replaces the system cursor only over labelled media */
+.has-cursor [data-cursor],
+.has-cursor [data-cursor] * {
+  cursor: none;
+}
+
+@keyframes scrollhint {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(340%); }
+}
+
+@keyframes mx {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@keyframes my {
+  from { transform: translateY(80%); }
+  to { transform: translateY(0); }
+}
+@keyframes play-x {
+  from { left: 0; }
+  to { left: 100%; }
+}
+
+/* Route-change wipe (see app/template.tsx) */
+.page-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  pointer-events: none;
+  background: var(--color-signal);
+  transform-origin: top;
+  animation: page-wipe 0.85s var(--ease-cut) 0.05s both;
+}
+@keyframes page-wipe {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0); }
 }
